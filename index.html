@@ -74,9 +74,6 @@ textarea{resize:vertical;min-height:64px}
 .sheet .dates{font-size:11px;color:#666}
 .sheet ul{margin:4px 0 0 16px}
 .sheet li{font-size:12px;line-height:1.5;color:#222}
-.sheet .small{font-size:11px;color:#555}
-.sheet.com .sheet-pad{padding:0}
-#coverout{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;min-height:260px;white-space:pre-wrap}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent);color:#161206;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:600;opacity:0;transition:.3s;z-index:60;pointer-events:none}
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 footer{border-top:1px solid var(--line);padding:24px 0 46px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
@@ -124,7 +121,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--accent)}
       <div class="row"><div><label>Full name</label><input data-f="name"></div><div><label>Title under name</label><input data-f="role" placeholder="Frontend Developer"></div></div>
       <div class="row3"><div><label>Email</label><input data-f="email"></div><div><label>Phone</label><input data-f="phone"></div><div><label>City</label><input data-f="city"></div></div>
       <label>Links</label><div id="linksbox"></div>
-      <button class="act sec h3" style="all:unset;font-size:11px;color:var(--muted);cursor:pointer" id="addlink">+ add link</button>
+      <button style="all:unset;font-size:11px;color:var(--muted);cursor:pointer" id="addlink">+ add link</button>
     </div>
     <div class="sec"><h3>Summary</h3><textarea data-f="summary" rows="3"></textarea></div>
     <div class="sec"><h3>Skills</h3>
@@ -175,7 +172,7 @@ var SAMPLE={
  name:'Aarav Sharma',role:'Frontend Developer',email:'aarav@example.com',phone:'+91 98xxx xxxxx',city:'Bengaluru, India',
  links:[{k:'GitHub',v:'github.com/aarav'},{k:'LinkedIn',v:'linkedin.com/in/aarav'},{k:'Portfolio',v:'aarav.dev'}],
  summary:'Frontend developer with three years building React interfaces for products used by thousands daily. I ship fast, accessible UI and own features end to end, from design handoff to production.',
- skills:'JavaScript, TypeScript, React, Redux, Node.js, HTML, CSS, Git, Jest, Webpack, REST APIs, Figma',
+ skills:['JavaScript','TypeScript','React','Redux','Node.js','HTML','CSS','Git','Jest','Webpack','REST APIs','Figma'],
  exp:[{org:'Finlytics',role:'Frontend Developer',start:'2023',end:'Present',bullets:['Built the analytics dashboard in React used by 4,000+ users daily, cutting average report time from 4 minutes to 40 seconds.','Cut initial page load from 4s to 1.2s by code-splitting routes and moving images to a CDN.','Wrote the component testing setup with Jest and Testing Library, taking coverage from 12% to 78%.']},{org:'MeraSaaS',role:'Frontend Intern',start:'2022',end:'2023',bullets:['Rebuilt the settings pages as reusable React components, cutting new-page build time roughly in half.']}],
  edu:[{school:'Vellore Institute of Technology',degree:'B.Tech, Computer Science',start:'2019',end:'2023',note:'8.4 CGPA'}],
  proj:[{name:'Wallpapers engine (open source)',link:'github.com/aarav/wallengine',desc:'Android live-wallpaper engine with on-device rendering. 300+ stars.'}]
@@ -183,8 +180,9 @@ var SAMPLE={
 var KEY='atom_resume_data';
 var S=null,OPTS={font:'sans'};
 
-function blank(){return{name:'',role:'',email:'',phone:'',city:'',links:[{k:'GitHub',v:''},{k:'LinkedIn',v:''}],summary:'',skills:'',exp:[{org:'',role:'',start:'',end:'',bullets:['']}],edu:[{school:'',degree:'',start:'',end:'',note:''}],proj:[{name:'',link:'',desc:''}]}}
+function blank(){return{name:'',role:'',email:'',phone:'',city:'',links:[{k:'GitHub',v:''},{k:'LinkedIn',v:''}],summary:'',skills:[],exp:[{org:'',role:'',start:'',end:'',bullets:['']}],edu:[{school:'',degree:'',start:'',end:'',note:''}],proj:[{name:'',link:'',desc:''}]}}
 function clone(o){return JSON.parse(JSON.stringify(o))}
+function skillsArr(){return Array.isArray(S.skills)?S.skills:String(S.skills||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);S=p.data||blank();OPTS=p.opts||OPTS}}catch(e){}
 if(!S){S=clone(SAMPLE)}else{document.getElementById('sampnote').style.display='none'}
 var saveT;function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify({data:S,opts:OPTS}))}catch(e){}},350)}
@@ -196,7 +194,8 @@ function set(path,v){var parts=path.split('.');var o=S;for(var i=0;i<parts.lengt
 
 function bind(root){
   root.querySelectorAll('[data-f]').forEach(function(el){
-    el.value=g(el.dataset.f)||'';
+    if(el.dataset.f==='skills'){el.value=skillsArr().join(', ')}
+    else el.value=g(el.dataset.f)||'';
     el.addEventListener('input',function(){
       if(el.dataset.f==='skills'){set('skills',el.value.split(',').map(function(x){return x.trim()}).filter(Boolean))}
       else set(el.dataset.f,el.value);
@@ -220,7 +219,7 @@ function renderExp(){
   var b=document.getElementById('expbox');b.innerHTML='';
   S.exp.forEach(function(e,i){
     var d=document.createElement('div');d.className='entry';
-    var bl='';(e.bullets||[]).forEach(function(t,j){bl+='<textarea rows="2" data-bl="'+j+'" placeholder="Achievement with a number if you have one">'+esc(t)+'</textarea><button class="del" data-delbl="'+j+'" style="position:absolute;right:16px;margin-top:2px" title="Remove bullet">×</button>'});
+    var bl='';(e.bullets||[]).forEach(function(t,j){bl+='<textarea rows="2" data-bl="'+j+'">'+esc(t)+'</textarea><button class="del" data-delbl="'+j+'" style="position:absolute;right:16px;margin-top:2px" title="Remove bullet">×</button>'});
     d.innerHTML='<button class="del" data-delexp="'+i+'" title="Remove role">×</button>'
       +'<div class="row"><div><label>Company</label><input data-x="org" data-i="'+i+'" value="'+esc(e.org)+'"></div><div><label>Role</label><input data-x="role" data-i="'+i+'" value="'+esc(e.role)+'"></div></div>'
       +'<div class="row"><div><label>Start</label><input data-x="start" data-i="'+i+'" value="'+esc(e.start)+'" placeholder="2023"></div><div><label>End</label><input data-x="end" data-i="'+i+'" value="'+esc(e.end)+'" placeholder="Present"></div></div>'
@@ -229,7 +228,7 @@ function renderExp(){
     b.appendChild(d);
   });
   b.querySelectorAll('[data-x]').forEach(function(el){el.addEventListener('input',function(){S.exp[+el.dataset.i][el.dataset.x]=el.value;save();preview()})});
-  b.querySelectorAll('[data-bl]').forEach(function(el){el.addEventListener('input',function(){S.exp[+el.closest('.entry').querySelector('[data-delexp]').dataset.delexp].bullets[+el.dataset.bl]=el.value;save();preview()})});
+  b.querySelectorAll('[data-bl]').forEach(function(el){el.addEventListener('input',function(){var i=+el.closest('.entry').querySelector('[data-delexp]').dataset.delexp;S.exp[i].bullets[+el.dataset.bl]=el.value;save();preview()})});
   b.querySelectorAll('[data-delbl]').forEach(function(el){el.addEventListener('click',function(){var i=+el.closest('.entry').querySelector('[data-delexp]').dataset.delexp;S.exp[i].bullets.splice(+el.dataset.delbl,1);if(!S.exp[i].bullets.length)S.exp[i].bullets=[''];renderExp();save();preview()})});
   b.querySelectorAll('[data-addbl]').forEach(function(el){el.addEventListener('click',function(){var i=+el.closest('.entry').querySelector('[data-delexp]').dataset.delexp;S.exp[i].bullets.push('');renderExp();save();preview()})});
   b.querySelectorAll('[data-delexp]').forEach(function(el){el.addEventListener('click',function(){S.exp.splice(+el.dataset.delexp,1);renderExp();save();preview()})});
@@ -273,7 +272,7 @@ function preview(){
   var c=[];if(S.email)c.push(esc(S.email));if(S.phone)c.push(esc(S.phone));if(S.city)c.push(esc(S.city));
   (S.links||[]).forEach(function(l){if(l.k&&l.v)c.push(esc(l.k)+': '+esc(l.v))});
   if(c.length)h+='<div class="contact">'+c.join('  ·  ')+'</div>';
-  var skills=(S.skills||[]);
+  var skills=skillsArr();
   var sum=(S.summary||'').trim();
   if(sum)h+='<h2>Summary</h2><p>'+esc(sum)+'</p>';
   if(S.exp.length&&(S.exp[0].org||S.exp[0].role)){
@@ -293,7 +292,7 @@ function preview(){
       h+='<h3>'+esc(e.degree||'')+'</h3><div class="dates">'+esc(e.school||'')+(e.start||e.end?'  ·  '+esc(e.start||'')+' – '+esc(e.end||''):'')+(e.note?'  ·  '+esc(e.note):'')+'</div>';
     });
   }
-  if(skills.length)h+='<h2>Skills</h2><p>'+skills.map(esc).join(', ')+'</p>';
+  if(skills.length)h+='<h2>Skills</h2><p>'+skills.map(function(x){return esc(x)}).join(', ')+'</p>';
   if(S.proj.length&&(S.proj[0].name)){
     h+='<h2>Projects</h2>';
     S.proj.forEach(function(p){
@@ -323,12 +322,12 @@ document.getElementById('tabs').addEventListener('click',function(e){var b=e.tar
   ['edit','jd','cover'].forEach(function(t){document.getElementById('p-'+t).classList.toggle('on',t===b.dataset.t)});
 });
 
-function resumeText(){return [S.name,S.role,S.email,S.city,(S.summary||''),(S.skills||[]).join(' ')]
+function resumeText(){return [S.name,S.role,S.email,S.city,(S.summary||''),skillsArr().join(' ')]
   .concat(S.exp.map(function(e){return e.org+' '+e.role+' '+(e.bullets||[]).join(' ')}))
   .concat(S.edu.map(function(e){return e.school+' '+e.degree+' '+(e.note||'')}))
   .concat(S.proj.map(function(p){return p.name+' '+p.desc})).join(' ').toLowerCase()}
 
-var STOP={'the':1,'and':1,'a':1,'an':1,'to':1,'of':1,'in':1,'for':1,'with':1,'on':1,'is':1,'are':1,'be':1,'as':1,'at':1,'or':1,'by':1,'we':1,'you':1,'our':1,'will':1,'that':1,'this':1,'it':1,'have':1,'has':1,'was':1,'from':1,'their':1,'they':1,'your':1,'who':1,'what':1,'all':1,'can':1,'not':1,'but':1,'if':1,'then':1,'than':1,'so':1,'more':1,'most':1,'also':1,'been':1,'were':1,'do':1,'does':1,'did':1,'get':1,'got':1,'use':1,'using':1,'used':1,'about':1,'into':1,'over':1,'under':1,'between':1,'across':1,'must':1,'should':1,'would':1,'could':1,'may':1,'might':1,'need':1,'needs':1,'per':1,'plus':1,'etc':1,'job':1,'role':1,'position':1,'candidate':1,'candidates':1,'applicant':1,'apply':1,'application':1,'company':1,'team':1,'teams':1,'experience':1,'years':1,'year':1,'strong':1,'good':1,'great':1,'excellent':1,'new':1,'other':1,'including':1,'include':1,'includes':1,'ability':1,'skills':1,'skill':1,'knowledge':1,'understanding':1,'support':1,'help':1,'well':1,'like':1,'within':1,'one':1,'two':1,'three':1,'least':1,'please':1,'join':1,'work':1,'working':1,'looking':1,'who':1,'what':1,'when':1,'where':1,'why':1,'how':1,'will':1,'you\'ll':1,'youre':1,'re':1,'ll':1,'ve':1,'d':1,'m':1,'s':1,'t':1};
+var STOP={'the':1,'and':1,'a':1,'an':1,'to':1,'of':1,'in':1,'for':1,'with':1,'on':1,'is':1,'are':1,'be':1,'as':1,'at':1,'or':1,'by':1,'we':1,'you':1,'our':1,'will':1,'that':1,'this':1,'it':1,'have':1,'has':1,'was':1,'from':1,'their':1,'they':1,'your':1,'who':1,'what':1,'all':1,'can':1,'not':1,'but':1,'if':1,'then':1,'than':1,'so':1,'more':1,'most':1,'also':1,'been':1,'were':1,'do':1,'does':1,'did':1,'get':1,'got':1,'use':1,'using':1,'used':1,'about':1,'into':1,'over':1,'under':1,'between':1,'across':1,'must':1,'should':1,'would':1,'could':1,'may':1,'might':1,'need':1,'needs':1,'per':1,'plus':1,'etc':1,'job':1,'role':1,'position':1,'candidate':1,'candidates':1,'applicant':1,'apply':1,'application':1,'company':1,'team':1,'teams':1,'experience':1,'years':1,'year':1,'strong':1,'good':1,'great':1,'excellent':1,'new':1,'other':1,'including':1,'include':1,'includes':1,'ability':1,'skills':1,'skill':1,'knowledge':1,'understanding':1,'support':1,'help':1,'well':1,'like':1,'within':1,'one':1,'two':1,'three':1,'least':1,'please':1,'join':1,'work':1,'working':1,'looking':1,'when':1,'where':1,'why':1,'how':1,'ll':1,'ve':1,'d':1,'m':1,'s':1,'t':1,'re':1,'youre':1};
 
 function jdTerms(jd){
   var words=jd.toLowerCase().replace(/[^a-z0-9+#. ]/g,' ').split(/\s+/);
